@@ -1,0 +1,162 @@
+- main [ref=e2] [box=0,0,390,2758]:
+  - generic [ref=e3] [box=0,0,390,121]:
+    - generic [ref=e4] [box=10,8,370,64]:
+      - generic [ref=e5] [box=10,13,69,17]: /// Lanes
+      - generic [ref=e7] [box=109,13,183,17]: 0/10 models · ERI ready
+      - generic [ref=e9] [box=300,8,80,27]:
+        - text: lanes
+        - spinbutton "lanes" [ref=e10] [box=336,8,44,27]: "4"
+      - generic [ref=e11] [box=10,44,82,27]:
+        - text: max
+        - spinbutton "max" [ref=e12] [box=34,44,58,27]: "2048"
+      - generic [ref=e13] [box=100,44,88,27]:
+        - text: temp
+        - spinbutton "temp" [ref=e14] [box=129,44,58,27]: "0.2"
+      - generic [ref=e15] [box=195,48,52,18]:
+        - checkbox "think" [ref=e16] [box=197,51,12,12]
+        - text: think
+      - generic [ref=e17] [box=295,43,85,29]: 0.0 tok/s
+    - generic [ref=e18] [box=10,79,370,33]:
+      - textbox "Ask every visible lane…" [ref=e19] [box=10,79,283,33]
+      - button "Send all" [ref=e20] [cursor=pointer] [box=301,80,79,31]
+  - region "Concurrent conversations" [ref=e21] [box=0,121,390,2636]:
+    - article [ref=e22] [box=0,121,390,658]:
+      - generic [ref=e23] [box=0,121,390,44]:
+        - combobox "Lane 1 model" [ref=e24] [box=7,133,235,20]:
+          - option "dsv4 · down · 16.8 t/s" [selected] [box=0,0,0,0]
+          - option "eri · down" [box=0,0,0,0]
+          - option "gemma · down" [box=0,0,0,0]
+          - option "glm · down · 18.158 t/s" [box=0,0,0,0]
+          - option "glm-iq2 · down · 5.25 t/s" [box=0,0,0,0]
+          - option "glm-stream · down · 1.287 t/s" [box=0,0,0,0]
+          - option "gpt-oss · down · 80 t/s" [box=0,0,0,0]
+          - option "hy3 · down" [box=0,0,0,0]
+          - option "ornith · down · 118 t/s" [box=0,0,0,0]
+          - option "ternary-bonsai · down" [box=0,0,0,0]
+        - combobox "Lane 1 mode" [ref=e25] [box=247,133,78,20]:
+          - option "Raw model" [selected] [box=0,0,0,0]
+          - option "ERI agent" [box=0,0,0,0]
+        - button "Clear" [ref=e27] [cursor=pointer] [box=330,128,53,29]
+      - generic [ref=e28] [box=0,166,390,46]:
+        - generic [ref=e29] [box=0,166,97,45]:
+          - generic [ref=e30] [box=7,172,83,13]: TTFT
+          - generic [ref=e31] [box=7,185,83,20]: —
+        - generic [ref=e32] [box=98,166,97,45]:
+          - generic [ref=e33] [box=105,172,83,13]: Live tok/s
+          - generic [ref=e34] [box=105,185,83,20]: —
+        - generic [ref=e35] [box=196,166,97,45]:
+          - generic [ref=e36] [box=203,172,83,13]: E2E
+          - generic [ref=e37] [box=203,185,83,20]: —
+        - generic [ref=e38] [box=293,166,97,45]:
+          - generic [ref=e39] [box=300,172,83,13]: Tokens
+          - generic [ref=e40] [box=300,185,83,20]: "0"
+      - generic [ref=e42] [box=8,220,374,503]: Lane 1 · independent context
+      - generic [ref=e43] [box=0,731,390,49]:
+        - textbox "Message lane 1" [ref=e44] [box=7,739,321,34]:
+          - /placeholder: Message lane 1…
+        - button "Send" [ref=e45] [cursor=pointer] [box=333,739,50,34]
+    - article [ref=e46] [box=0,781,390,658]:
+      - generic [ref=e47] [box=0,781,390,44]:
+        - combobox "Lane 2 model" [ref=e48] [box=7,792,235,20]:
+          - option "dsv4 · down · 16.8 t/s" [box=0,0,0,0]
+          - option "eri · down" [selected] [box=0,0,0,0]
+          - option "gemma · down" [box=0,0,0,0]
+          - option "glm · down · 18.158 t/s" [box=0,0,0,0]
+          - option "glm-iq2 · down · 5.25 t/s" [box=0,0,0,0]
+          - option "glm-stream · down · 1.287 t/s" [box=0,0,0,0]
+          - option "gpt-oss · down · 80 t/s" [box=0,0,0,0]
+          - option "hy3 · down" [box=0,0,0,0]
+          - option "ornith · down · 118 t/s" [box=0,0,0,0]
+          - option "ternary-bonsai · down" [box=0,0,0,0]
+        - combobox "Lane 2 mode" [ref=e49] [box=247,792,78,20]:
+          - option "Raw model" [selected] [box=0,0,0,0]
+          - option "ERI agent" [box=0,0,0,0]
+        - button "Clear" [ref=e51] [cursor=pointer] [box=330,788,53,29]
+      - generic [ref=e52] [box=0,825,390,46]:
+        - generic [ref=e53] [box=0,825,97,45]:
+          - generic [ref=e54] [box=7,831,83,13]: TTFT
+          - generic [ref=e55] [box=7,844,83,20]: —
+        - generic [ref=e56] [box=98,825,97,45]:
+          - generic [ref=e57] [box=105,831,83,13]: Live tok/s
+          - generic [ref=e58] [box=105,844,83,20]: —
+        - generic [ref=e59] [box=196,825,97,45]:
+          - generic [ref=e60] [box=203,831,83,13]: E2E
+          - generic [ref=e61] [box=203,844,83,20]: —
+        - generic [ref=e62] [box=293,825,97,45]:
+          - generic [ref=e63] [box=300,831,83,13]: Tokens
+          - generic [ref=e64] [box=300,844,83,20]: "0"
+      - generic [ref=e66] [box=8,879,374,503]: Lane 2 · independent context
+      - generic [ref=e67] [box=0,1390,390,49]:
+        - textbox "Message lane 2" [ref=e68] [box=7,1398,321,34]:
+          - /placeholder: Message lane 2…
+        - button "Send" [ref=e69] [cursor=pointer] [box=333,1398,50,34]
+    - article [ref=e70] [box=0,1440,390,658]:
+      - generic [ref=e71] [box=0,1440,390,44]:
+        - combobox "Lane 3 model" [ref=e72] [box=7,1452,235,20]:
+          - option "dsv4 · down · 16.8 t/s" [box=0,0,0,0]
+          - option "eri · down" [box=0,0,0,0]
+          - option "gemma · down" [selected] [box=0,0,0,0]
+          - option "glm · down · 18.158 t/s" [box=0,0,0,0]
+          - option "glm-iq2 · down · 5.25 t/s" [box=0,0,0,0]
+          - option "glm-stream · down · 1.287 t/s" [box=0,0,0,0]
+          - option "gpt-oss · down · 80 t/s" [box=0,0,0,0]
+          - option "hy3 · down" [box=0,0,0,0]
+          - option "ornith · down · 118 t/s" [box=0,0,0,0]
+          - option "ternary-bonsai · down" [box=0,0,0,0]
+        - combobox "Lane 3 mode" [ref=e73] [box=247,1452,78,20]:
+          - option "Raw model" [selected] [box=0,0,0,0]
+          - option "ERI agent" [box=0,0,0,0]
+        - button "Clear" [ref=e75] [cursor=pointer] [box=330,1447,53,29]
+      - generic [ref=e76] [box=0,1484,390,46]:
+        - generic [ref=e77] [box=0,1484,97,45]:
+          - generic [ref=e78] [box=7,1490,83,13]: TTFT
+          - generic [ref=e79] [box=7,1503,83,20]: —
+        - generic [ref=e80] [box=98,1484,97,45]:
+          - generic [ref=e81] [box=105,1490,83,13]: Live tok/s
+          - generic [ref=e82] [box=105,1503,83,20]: —
+        - generic [ref=e83] [box=196,1484,97,45]:
+          - generic [ref=e84] [box=203,1490,83,13]: E2E
+          - generic [ref=e85] [box=203,1503,83,20]: —
+        - generic [ref=e86] [box=293,1484,97,45]:
+          - generic [ref=e87] [box=300,1490,83,13]: Tokens
+          - generic [ref=e88] [box=300,1503,83,20]: "0"
+      - generic [ref=e90] [box=8,1539,374,503]: Lane 3 · independent context
+      - generic [ref=e91] [box=0,2049,390,49]:
+        - textbox "Message lane 3" [ref=e92] [box=7,2057,321,34]:
+          - /placeholder: Message lane 3…
+        - button "Send" [ref=e93] [cursor=pointer] [box=333,2057,50,34]
+    - article [ref=e94] [box=0,2099,390,658]:
+      - generic [ref=e95] [box=0,2099,390,44]:
+        - combobox "Lane 4 model" [ref=e96] [box=7,2111,235,20]:
+          - option "dsv4 · down · 16.8 t/s" [box=0,0,0,0]
+          - option "eri · down" [box=0,0,0,0]
+          - option "gemma · down" [box=0,0,0,0]
+          - option "glm · down · 18.158 t/s" [selected] [box=0,0,0,0]
+          - option "glm-iq2 · down · 5.25 t/s" [box=0,0,0,0]
+          - option "glm-stream · down · 1.287 t/s" [box=0,0,0,0]
+          - option "gpt-oss · down · 80 t/s" [box=0,0,0,0]
+          - option "hy3 · down" [box=0,0,0,0]
+          - option "ornith · down · 118 t/s" [box=0,0,0,0]
+          - option "ternary-bonsai · down" [box=0,0,0,0]
+        - combobox "Lane 4 mode" [ref=e97] [box=247,2111,78,20]:
+          - option "Raw model" [selected] [box=0,0,0,0]
+          - option "ERI agent" [box=0,0,0,0]
+        - button "Clear" [ref=e99] [cursor=pointer] [box=330,2106,53,29]
+      - generic [ref=e100] [box=0,2144,390,46]:
+        - generic [ref=e101] [box=0,2144,97,45]:
+          - generic [ref=e102] [box=7,2150,83,13]: TTFT
+          - generic [ref=e103] [box=7,2163,83,20]: —
+        - generic [ref=e104] [box=98,2144,97,45]:
+          - generic [ref=e105] [box=105,2150,83,13]: Live tok/s
+          - generic [ref=e106] [box=105,2163,83,20]: —
+        - generic [ref=e107] [box=196,2144,97,45]:
+          - generic [ref=e108] [box=203,2150,83,13]: E2E
+          - generic [ref=e109] [box=203,2163,83,20]: —
+        - generic [ref=e110] [box=293,2144,97,45]:
+          - generic [ref=e111] [box=300,2150,83,13]: Tokens
+          - generic [ref=e112] [box=300,2163,83,20]: "0"
+      - generic [ref=e114] [box=8,2198,374,503]: Lane 4 · independent context
+      - generic [ref=e115] [box=0,2709,390,49]:
+        - textbox "Message lane 4" [ref=e116] [box=7,2717,321,34]:
+          - /placeholder: Message lane 4…
+        - button "Send" [ref=e117] [cursor=pointer] [box=333,2717,50,34]

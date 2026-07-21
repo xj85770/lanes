@@ -1,0 +1,163 @@
+- main [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: /// Lanes
+      - generic [ref=e6]: concurrent local model + agent cockpit
+      - generic [ref=e7]: 4/10 models · ERI ready
+      - generic [ref=e9]:
+        - text: lanes
+        - spinbutton "lanes" [ref=e10]: "4"
+      - generic [ref=e11]:
+        - text: max
+        - spinbutton "max" [ref=e12]: "2048"
+      - generic [ref=e13]:
+        - text: temp
+        - spinbutton "temp" [ref=e14]: "0.2"
+      - generic [ref=e15]:
+        - checkbox "think" [ref=e16]
+        - text: think
+      - generic [ref=e17]: 0.0 tok/s
+    - generic [ref=e18]:
+      - textbox "Ask every visible lane…" [ref=e19]
+      - button "Send all" [ref=e20] [cursor=pointer]
+  - region "Concurrent conversations" [ref=e21]:
+    - article [ref=e23]:
+      - generic [ref=e24]:
+        - combobox "Lane 1 model" [ref=e25]:
+          - option "eri · ready" [selected]
+          - option "gemma · ready"
+          - option "ornith · ready · 118 t/s"
+          - option "ternary-bonsai · ready"
+          - option "dsv4 · down · 16.8 t/s"
+          - option "glm · down · 18.158 t/s"
+          - option "glm-iq2 · down · 5.25 t/s"
+          - option "glm-stream · down · 1.287 t/s"
+          - option "gpt-oss · down · 80 t/s"
+          - option "hy3 · down"
+        - combobox "Lane 1 mode" [ref=e26]:
+          - option "Raw model" [selected]
+          - option "ERI agent"
+        - button "Clear" [ref=e28] [cursor=pointer]
+      - generic [ref=e29]:
+        - generic [ref=e30]:
+          - generic [ref=e31]: TTFT
+          - generic [ref=e32]: —
+        - generic [ref=e33]:
+          - generic [ref=e34]: Live tok/s
+          - generic [ref=e35]: —
+        - generic [ref=e36]:
+          - generic [ref=e37]: E2E
+          - generic [ref=e38]: —
+        - generic [ref=e39]:
+          - generic [ref=e40]: Tokens
+          - generic [ref=e41]: "0"
+      - generic [ref=e43]: Lane 1 · independent context
+      - generic [ref=e44]:
+        - textbox "Message lane 1" [ref=e45]:
+          - /placeholder: Message lane 1…
+        - button "Send" [ref=e46] [cursor=pointer]
+    - article [ref=e47]:
+      - generic [ref=e48]:
+        - combobox "Lane 2 model" [ref=e49]:
+          - option "eri · ready"
+          - option "gemma · ready" [selected]
+          - option "ornith · ready · 118 t/s"
+          - option "ternary-bonsai · ready"
+          - option "dsv4 · down · 16.8 t/s"
+          - option "glm · down · 18.158 t/s"
+          - option "glm-iq2 · down · 5.25 t/s"
+          - option "glm-stream · down · 1.287 t/s"
+          - option "gpt-oss · down · 80 t/s"
+          - option "hy3 · down"
+        - combobox "Lane 2 mode" [ref=e50]:
+          - option "Raw model" [selected]
+          - option "ERI agent"
+        - button "Clear" [ref=e52] [cursor=pointer]
+      - generic [ref=e53]:
+        - generic [ref=e54]:
+          - generic [ref=e55]: TTFT
+          - generic [ref=e56]: —
+        - generic [ref=e57]:
+          - generic [ref=e58]: Live tok/s
+          - generic [ref=e59]: —
+        - generic [ref=e60]:
+          - generic [ref=e61]: E2E
+          - generic [ref=e62]: —
+        - generic [ref=e63]:
+          - generic [ref=e64]: Tokens
+          - generic [ref=e65]: "0"
+      - generic [ref=e67]: Lane 2 · independent context
+      - generic [ref=e68]:
+        - textbox "Message lane 2" [ref=e69]:
+          - /placeholder: Message lane 2…
+        - button "Send" [ref=e70] [cursor=pointer]
+    - article [ref=e71]:
+      - generic [ref=e72]:
+        - combobox "Lane 3 model" [ref=e73]:
+          - option "eri · ready"
+          - option "gemma · ready"
+          - option "ornith · ready · 118 t/s" [selected]
+          - option "ternary-bonsai · ready"
+          - option "dsv4 · down · 16.8 t/s"
+          - option "glm · down · 18.158 t/s"
+          - option "glm-iq2 · down · 5.25 t/s"
+          - option "glm-stream · down · 1.287 t/s"
+          - option "gpt-oss · down · 80 t/s"
+          - option "hy3 · down"
+        - combobox "Lane 3 mode" [ref=e74]:
+          - option "Raw model" [selected]
+          - option "ERI agent"
+        - button "Clear" [ref=e76] [cursor=pointer]
+      - generic [ref=e77]:
+        - generic [ref=e78]:
+          - generic [ref=e79]: TTFT
+          - generic [ref=e80]: —
+        - generic [ref=e81]:
+          - generic [ref=e82]: Live tok/s
+          - generic [ref=e83]: —
+        - generic [ref=e84]:
+          - generic [ref=e85]: E2E
+          - generic [ref=e86]: —
+        - generic [ref=e87]:
+          - generic [ref=e88]: Tokens
+          - generic [ref=e89]: "0"
+      - generic [ref=e91]: Lane 3 · independent context
+      - generic [ref=e92]:
+        - textbox "Message lane 3" [ref=e93]:
+          - /placeholder: Message lane 3…
+        - button "Send" [ref=e94] [cursor=pointer]
+    - article [ref=e95]:
+      - generic [ref=e96]:
+        - combobox "Lane 4 model" [ref=e97]:
+          - option "eri · ready"
+          - option "gemma · ready"
+          - option "ornith · ready · 118 t/s"
+          - option "ternary-bonsai · ready" [selected]
+          - option "dsv4 · down · 16.8 t/s"
+          - option "glm · down · 18.158 t/s"
+          - option "glm-iq2 · down · 5.25 t/s"
+          - option "glm-stream · down · 1.287 t/s"
+          - option "gpt-oss · down · 80 t/s"
+          - option "hy3 · down"
+        - combobox "Lane 4 mode" [ref=e98]:
+          - option "Raw model" [selected]
+          - option "ERI agent"
+        - button "Clear" [ref=e100] [cursor=pointer]
+      - generic [ref=e101]:
+        - generic [ref=e102]:
+          - generic [ref=e103]: TTFT
+          - generic [ref=e104]: —
+        - generic [ref=e105]:
+          - generic [ref=e106]: Live tok/s
+          - generic [ref=e107]: —
+        - generic [ref=e108]:
+          - generic [ref=e109]: E2E
+          - generic [ref=e110]: —
+        - generic [ref=e111]:
+          - generic [ref=e112]: Tokens
+          - generic [ref=e113]: "0"
+      - generic [ref=e115]: Lane 4 · independent context
+      - generic [ref=e116]:
+        - textbox "Message lane 4" [ref=e117]:
+          - /placeholder: Message lane 4…
+        - button "Send" [ref=e118] [cursor=pointer]

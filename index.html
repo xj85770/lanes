@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lanes — concurrent local chat</title>
+  <style>
+    :root{
+      color-scheme:dark;--bg:#090d12;--bar:#0d131b;--panel:#101721;--panel2:#0c121a;
+      --line:#26303d;--line2:#1a2430;--text:#f3f6fa;--muted:#8996a7;--faint:#596779;
+      --cyan:#32d6c5;--violet:#b69aff;--orange:#f2ad54;--red:#ff6b73;--green:#53d78d;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;overflow:hidden}
+    button,input,select,textarea{font:inherit}
+    button,select,input,textarea{border:1px solid var(--line);background:#111925;color:var(--text);border-radius:4px}
+    button{cursor:pointer;padding:6px 9px;font-weight:650}
+    button:hover:not(:disabled){border-color:#526174;background:#182231}
+    button:disabled{opacity:.4;cursor:not-allowed}
+    :focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+    .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+    .top{background:var(--bar);border-bottom:1px solid var(--line);padding:8px 10px;display:grid;gap:7px}
+    .topline,.broadcast{display:flex;align-items:center;gap:8px;min-width:0}
+    .work{min-height:0;display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:1px;background:var(--line)}
+    .crew{min-height:0;background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr) auto;border-right:1px solid var(--line)}
+    .crewhead{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+    .crewhead h2{margin:0;font-size:12px;font-weight:800;letter-spacing:.03em}
+    .crewhead .hint{color:var(--muted);font-size:10px;flex:1}
+    .crewlog{min-height:0;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:7px}
+    .crewmsg{background:var(--panel2);border:1px solid var(--line2);border-radius:5px;padding:7px 8px}
+    .crewmsg .meta{font-size:9px;color:var(--muted);margin:0 0 3px;text-transform:uppercase;letter-spacing:.05em}
+    .crewmsg .meta b{color:var(--cyan);font-weight:750;text-transform:none;letter-spacing:0}
+    .crewmsg .txt{white-space:pre-wrap;word-break:break-word;color:#dce4ed}
+    .crewmsg.askall{border-color:#245d54;background:#0f1f1c}
+    .crewcompose{border-top:1px solid var(--line);padding:7px;display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:5px}
+    .crewcompose input{padding:6px 7px;min-width:0}
+    .crewcompose button{background:#173a35;border-color:#245d54;color:var(--cyan);font-weight:700}
+    label.crewshare{color:var(--muted);font-size:10px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+    .brand{font-weight:800;letter-spacing:.02em;white-space:nowrap}
+    .brand span{color:var(--cyan)}
+    .sub{color:var(--muted);font-size:10px;white-space:nowrap}
+    .spacer{flex:1}
+    .aggregate{color:var(--cyan);background:#09231f;border:1px solid #165148;padding:5px 8px;border-radius:4px;font-weight:800;white-space:nowrap}
+    .health{color:var(--muted);white-space:nowrap}
+    .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint);margin-right:5px}
+    .dot.ok{background:var(--green);box-shadow:0 0 0 2px #153325}
+    .top label{color:var(--muted);font-size:10px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+    .top input[type=number]{width:58px;padding:5px}
+    #laneCount{width:44px}
+    #broadcastInput{flex:1;min-width:100px;padding:7px 9px}
+    #sendAll{background:var(--cyan);border-color:var(--cyan);color:#041311}
+    #killAll{background:#2b171b;border-color:#573038;color:#ff969c;font-weight:800}
+    #killAll:hover:not(:disabled){background:#3a1c22;border-color:#7a3d46;color:#ffb4b8}
+    #killAll.flash{box-shadow:0 0 0 2px #5a2d35}
+    #grid{min-height:0;display:grid;grid-template-columns:repeat(var(--lanes),minmax(280px,1fr));gap:1px;background:var(--line);overflow:auto}
+    .lane{min-width:0;min-height:420px;background:var(--panel);display:grid;grid-template-rows:auto auto minmax(150px,1fr) auto}
+    .lanehead{padding:7px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 78px auto;gap:5px;align-items:center}
+    .lanehead select{min-width:0;width:100%;padding:5px}
+    .lane-title{display:flex;align-items:center;gap:6px;min-width:0;font-weight:750}
+    .lane-index{color:var(--faint);font-size:10px}
+    .status{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+    .status.live{color:var(--green)}.status.run{color:var(--cyan)}.status.err{color:var(--red)}
+    .laneactions{display:flex;gap:3px}
+    .iconbtn{padding:5px 7px;color:var(--muted);background:transparent}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);background:var(--line);gap:1px;border-bottom:1px solid var(--line)}
+    .metric{padding:6px 7px;background:var(--panel2);min-width:0}
+    .metric .k{font-size:9px;color:var(--muted);white-space:nowrap}.metric .v{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .metric.ttft .v{color:var(--cyan)}.metric.tps .v{color:var(--violet)}.metric.e2e .v{color:var(--orange)}
+    .thread{min-height:0;overflow:auto;padding:8px;scrollbar-color:#354252 transparent}
+    .empty{height:100%;display:grid;place-items:center;color:var(--faint);text-align:center;padding:24px}
+    .msg{margin:0 0 9px;max-width:96%}
+    .msg.user{margin-left:auto}.who{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:0 0 3px}
+    .msg.user .who{text-align:right}.bubble{white-space:pre-wrap;word-break:break-word;background:#141e2a;border:1px solid var(--line2);padding:7px 8px;border-radius:5px;color:#dce4ed}
+    .msg.user .bubble{background:#17202b;border-color:#344151;color:#fff}
+    .msg.error .bubble{border-color:#5a2d35;color:#ffb2b7;background:#231317}
+    details.thinking{border-bottom:1px solid var(--line2);margin:-1px -1px 6px;padding:5px 7px;color:var(--muted)}
+    details.thinking summary{cursor:pointer;font-size:10px;color:var(--violet)}
+    .thinking-text{white-space:pre-wrap;margin-top:5px;color:#9c91bb;font-size:10px;max-height:160px;overflow:auto}
+    details.trace{margin-top:6px;color:var(--muted);font-size:10px}.trace pre{white-space:pre-wrap;max-height:140px;overflow:auto}
+    .cursor::after{content:"";display:inline-block;width:6px;height:13px;margin-left:2px;vertical-align:-2px;background:var(--cyan);animation:blink 1s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+    .composer{border-top:1px solid var(--line);padding:7px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:end}
+    .composer textarea{resize:none;min-height:34px;max-height:100px;padding:7px 8px;line-height:1.35}
+    .send{height:34px;background:#173a35;border-color:#245d54;color:var(--cyan)}
+    .stop{height:34px;background:#2b171b;border-color:#573038;color:#ff969c;display:none}
+    .lane.busy .send{display:none}.lane.busy .stop{display:block}
+    @media(max-width:1100px){.work{grid-template-columns:1fr}.crew{max-height:34vh;border-right:0;border-bottom:1px solid var(--line)}}
+    @media(max-width:900px){body{overflow:auto}.app{height:auto;min-height:100vh}.topline{flex-wrap:wrap}.sub{display:none}.broadcast{position:sticky;top:0;flex-wrap:wrap}#grid{grid-template-columns:1fr;overflow:visible}.lane{height:78vh}.aggregate{margin-left:auto}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="topline">
+      <div class="brand"><span>///</span> Lanes</div>
+      <div class="sub">concurrent local model + agent cockpit · crew room shared</div>
+      <div class="spacer"></div>
+      <div id="health" class="health"><span class="dot"></span>registry</div>
+      <label>lanes <input id="laneCount" type="number" min="1" max="6" value="4"></label>
+      <label>max <input id="maxTokens" type="number" min="1" max="16384" value="2048"></label>
+      <label>temp <input id="temperature" type="number" min="0" max="2" step="0.1" value="0.2"></label>
+      <label><input id="thinking" type="checkbox"> think</label>
+      <div id="aggregate" class="aggregate">0.0 tok/s</div>
+    </div>
+    <div class="broadcast">
+      <input id="broadcastInput" autocomplete="off" placeholder="Ask every visible lane… (also posts to community room)">
+      <label class="crewshare" title="Post this ask into the shared crew room"><input id="shareAskAll" type="checkbox" checked> room</label>
+      <label class="crewshare" title="When each lane finishes an Ask-all, post a short result into the room"><input id="shareResults" type="checkbox" checked> results</label>
+      <button id="sendAll">Send all</button>
+      <button id="killAll" type="button" title="Stop every busy lane + cancel all upstream streams">Kill all</button>
+    </div>
+  </header>
+  <div class="work">
+    <aside class="crew" aria-label="Community crew room">
+      <div class="crewhead">
+        <h2>Crew</h2>
+        <div class="hint">everyone sees · same vault as crew-room</div>
+      </div>
+      <div id="crewLog" class="crewlog"></div>
+      <form id="crewForm" class="crewcompose">
+        <input id="crewWho" maxlength="40" placeholder="who" required>
+        <input id="crewText" maxlength="8000" placeholder="community message…" autocomplete="off" required>
+        <button type="submit">Post</button>
+      </form>
+    </aside>
+    <section id="grid" aria-label="Concurrent conversations"></section>
+  </div>
+</main>
+<script>
+"use strict";
+const STORE="lanes.v1";
+const $=id=>document.getElementById(id);
+const state={models:[],harnessLive:false,lanes:[],count:4,maxTokens:2048,temperature:.2,thinking:false,timer:null,crewLastId:null,crewTimer:null};
+
+function restored(){
+  try{return JSON.parse(localStorage.getItem(STORE)||"{}")||{}}catch{return {}}
+}
+function persist(){
+  const clean={count:state.count,maxTokens:state.maxTokens,temperature:state.temperature,thinking:state.thinking,
+    lanes:state.lanes.map(l=>({model:l.model,mode:l.mode,messages:l.messages.slice(-60)}))};
+  try{localStorage.setItem(STORE,JSON.stringify(clean))}catch{}
+}
+function createLane(i,old={}){
+  return {id:i,model:old.model||"",mode:(old.mode==='eri'?'harness':old.mode)||"model",messages:Array.isArray(old.messages)?old.messages:[],
+    busy:false,requestId:"",controller:null,t0:0,tFirst:0,tDone:0,chars:0,tokens:0,tps:0,reportedTps:null,els:null};
+}
+function modelLabel(m){return `${m.key} · ${m.state||(m.live?'ready':'installed')}${m.expected_tps?` · ${m.expected_tps} t/s`:""}`}
+function defaultModel(i){const live=state.models.filter(m=>m.live);return (live[i%Math.max(1,live.length)]||state.models[i%Math.max(1,state.models.length)]||{}).key||""}
+function setLaneCount(n){
+  n=Math.max(1,Math.min(6,+n||4));
+  while(state.lanes.length<n)state.lanes.push(createLane(state.lanes.length,state.lanes[state.lanes.length]||{}));
+  state.lanes=state.lanes.slice(0,n);state.count=n;$('laneCount').value=n;
+  $('grid').style.setProperty('--lanes',n);render();persist();
+}
+function option(value,text,selected){const el=document.createElement('option');el.value=value;el.textContent=text;el.selected=selected;return el}
+function paintSeat(lane,button){
+  const m=state.models.find(x=>x.key===lane.model);const missing=m?.state==='missing';
+  button.disabled=!!missing;button.textContent=missing?'Missing':(m?.live?'Unload':'Load');
+  button.title=missing?(m?.note||'Weights are not available'):'Load or unload this model with XAV';
+}
+function render(){
+  const grid=$('grid');grid.replaceChildren();
+  state.lanes.forEach((lane,i)=>{
+    if(!lane.model||!state.models.some(m=>m.key===lane.model))lane.model=defaultModel(i);
+    const root=document.createElement('article');root.className='lane'+(lane.busy?' busy':'');root.dataset.id=i;
+    const head=document.createElement('div');head.className='lanehead';
+    const model=document.createElement('select');model.setAttribute('aria-label',`Lane ${i+1} model`);
+    state.models.forEach(m=>model.append(option(m.key,modelLabel(m),m.key===lane.model)));
+    model.onchange=()=>{lane.model=model.value;resetMetrics(lane);syncStatus(lane);paintSeat(lane,seat);persist()};
+    const mode=document.createElement('select');mode.setAttribute('aria-label',`Lane ${i+1} mode`);
+    mode.append(option('model','Raw model',lane.mode==='model'));
+    const harness=option('harness',state.harnessLive?'Open harness':'Harness unavailable',lane.mode==='harness');harness.disabled=!state.harnessLive;mode.append(harness);
+    mode.onchange=()=>{lane.mode=mode.value;syncStatus(lane);persist()};
+    const actions=document.createElement('div');actions.className='laneactions';
+    const seat=document.createElement('button');seat.className='iconbtn';paintSeat(lane,seat);seat.onclick=()=>modelAction(lane,seat);actions.append(seat);
+    const clear=document.createElement('button');clear.className='iconbtn';clear.textContent='Clear';clear.title='Clear this conversation';
+    clear.onclick=()=>{if(lane.busy)stopLane(lane);lane.messages=[];resetMetrics(lane);renderThread(lane);persist()};actions.append(clear);
+    head.append(model,mode,actions);
+    const metrics=document.createElement('div');metrics.className='metrics';
+    metrics.innerHTML='<div class="metric ttft"><div class="k">TTFT</div><div class="v" data-m="ttft">—</div></div><div class="metric tps"><div class="k">Live tok/s</div><div class="v" data-m="tps">—</div></div><div class="metric e2e"><div class="k">E2E</div><div class="v" data-m="e2e">—</div></div><div class="metric"><div class="k">Tokens</div><div class="v" data-m="tokens">0</div></div>';
+    const thread=document.createElement('div');thread.className='thread';thread.setAttribute('aria-live','polite');
+    const composer=document.createElement('div');composer.className='composer';
+    const input=document.createElement('textarea');input.rows=1;input.placeholder=`Message lane ${i+1}…`;input.setAttribute('aria-label',`Message lane ${i+1}`);
+    input.oninput=()=>{input.style.height='34px';input.style.height=Math.min(100,input.scrollHeight)+'px'};
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendLane(lane,input)}};
+    const send=document.createElement('button');send.className='send';send.textContent='Send';send.onclick=()=>sendLane(lane,input);
+    const stop=document.createElement('button');stop.className='stop';stop.textContent='Stop';stop.onclick=()=>stopLane(lane);
+    composer.append(input,send,stop);root.append(head,metrics,thread,composer);grid.append(root);
+    lane.els={root,model,mode,thread,input,send,stop,status:null,
+      ttft:metrics.querySelector('[data-m=ttft]'),tps:metrics.querySelector('[data-m=tps]'),e2e:metrics.querySelector('[data-m=e2e]'),tokens:metrics.querySelector('[data-m=tokens]')};
+    renderThread(lane);syncStatus(lane);paintMetrics(lane);
+  });
+}
+function syncStatus(lane){
+  const m=state.models.find(x=>x.key===lane.model);const ok=!!m?.live;
+  lane.els.model.style.borderColor=ok?'#285542':'#66542d';lane.els.mode.style.borderColor=lane.mode==='harness'?'#5b477d':'';
+}
+function renderThread(lane){
+  const t=lane.els.thread;t.replaceChildren();
+  if(!lane.messages.length){const e=document.createElement('div');e.className='empty';e.textContent=`Lane ${lane.id+1} · independent context`;t.append(e);return}
+  lane.messages.forEach(m=>appendMessage(lane,m.role,m.content,m.error,false,m.thinking,m.trace));t.scrollTop=t.scrollHeight;
+}
+function appendMessage(lane,role,content,error=false,live=false,thinking='',trace=null){
+  const wrap=document.createElement('div');wrap.className='msg '+role+(error?' error':'');
+  const who=document.createElement('div');who.className='who';who.textContent=role==='user'?'you':(lane.mode==='harness'?'open harness · '+lane.model:lane.model);
+  const bubble=document.createElement('div');bubble.className='bubble'+(live?' cursor':'');
+  let thought=null;
+  if(thinking!==undefined&&role==='assistant'){
+    const details=document.createElement('details');details.className='thinking';
+    const summary=document.createElement('summary');summary.textContent='reasoning';
+    thought=document.createElement('div');thought.className='thinking-text';thought.textContent=thinking||'';details.append(summary,thought);details.hidden=!thinking;bubble.append(details);
+  }
+  const body=document.createElement('div');body.className='answer-text';body.textContent=content||'';bubble.append(body);
+  if(trace&&trace.length){const d=document.createElement('details');d.className='trace';const s=document.createElement('summary');s.textContent=`${trace.length} tool step${trace.length===1?'':'s'}`;const p=document.createElement('pre');p.textContent=JSON.stringify(trace,null,2);d.append(s,p);bubble.append(d)}
+  wrap.append(who,bubble);lane.els.thread.append(wrap);lane.els.thread.scrollTop=lane.els.thread.scrollHeight;
+  return {wrap,bubble,body,thought};
+}
+function resetMetrics(lane){lane.t0=lane.tFirst=lane.tDone=lane.chars=lane.tokens=lane.tps=0;lane.reportedTps=null;paintMetrics(lane)}
+function paintMetrics(lane){
+  if(!lane.els)return;const now=performance.now();
+  lane.els.ttft.textContent=lane.tFirst?((lane.tFirst-lane.t0)/1000).toFixed(2)+'s':'—';
+  const end=lane.tDone||now;lane.els.e2e.textContent=lane.t0?((end-lane.t0)/1000).toFixed(1)+'s':'—';
+  const guessed=lane.tokens||Math.max(0,Math.round(lane.chars/4));lane.els.tokens.textContent=guessed.toLocaleString();
+  if(lane.reportedTps&&!lane.busy)lane.tps=lane.reportedTps;
+  else if(lane.tFirst&&end-lane.tFirst>250)lane.tps=guessed/((end-lane.tFirst)/1000);
+  else lane.tps=0;
+  lane.els.tps.textContent=lane.tFirst?lane.tps.toFixed(1):'—';
+}
+function tick(){let total=0;state.lanes.forEach(l=>{if(l.busy)paintMetrics(l);if(l.busy)total+=l.tps||0});$('aggregate').textContent=total.toFixed(1)+' tok/s'}
+async function crewPost(who,text,lane='general',via='lanes'){
+  const r=await fetch('/api/crew/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({who,text,lane,via})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.error)throw new Error(j.error||`crew HTTP ${r.status}`);
+  return j.message;
+}
+function crewEsc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function crewRender(msgs,replace=false){
+  const log=$('crewLog');if(replace)log.replaceChildren();
+  for(const m of msgs){
+    if(log.querySelector(`[data-id="${CSS.escape(m.id)}"]`))continue;
+    const div=document.createElement('div');
+    div.className='crewmsg'+(String(m.text||'').startsWith('ASK ALL')?' askall':'');
+    div.dataset.id=m.id;
+    const lane=m.lane&&m.lane!=='general'?` · ${crewEsc(m.lane)}`:'';
+    div.innerHTML=`<div class="meta"><b>${crewEsc(m.who)}</b>${lane} · ${crewEsc(m.ts||'')}</div><div class="txt">${crewEsc(m.text||'')}</div>`;
+    log.append(div);state.crewLastId=m.id;
+  }
+  if(msgs.length)log.scrollTop=log.scrollHeight;
+}
+async function crewPull(replace=false){
+  try{
+    const url=(!replace&&state.crewLastId)?`/api/crew/since?id=${encodeURIComponent(state.crewLastId)}`:'/api/crew/tail?n=80';
+    const j=await (await fetch(url)).json();
+    const msgs=j.messages||[];
+    if(msgs.length)crewRender(msgs,replace||!state.crewLastId);
+  }catch{}
+}
+async function sendLane(lane,input,override='',opts={}){
+  const text=(override||input.value).trim();if(!text||lane.busy)return;
+  const model=state.models.find(m=>m.key===lane.model);if(!model?.live){appendMessage(lane,'assistant','Selected model is not reachable. Load it first, then refresh Lanes.',true);return}
+  if(lane.mode==='harness'&&!state.harnessLive){appendMessage(lane,'assistant','The XAV open harness is unavailable.',true);return}
+  input.value='';input.style.height='34px';lane.messages.push({role:'user',content:text});appendMessage(lane,'user',text);
+  const live=appendMessage(lane,'assistant','',false,true,'');lane.busy=true;lane.els.root.classList.add('busy');lane.requestId=crypto.randomUUID();lane.controller=new AbortController();resetMetrics(lane);lane.t0=performance.now();
+  const payload={request_id:lane.requestId,lane_id:'lane-'+lane.id,mode:lane.mode,model:lane.model,messages:lane.messages,max_tokens:+$('maxTokens').value,temperature:+$('temperature').value,thinking:$('thinking').checked};
+  let answer='',thinking='',trace=null,error=false;
+  try{
+    const response=await fetch('/api/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:lane.controller.signal});
+    if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error||`HTTP ${response.status}`);
+    const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
+    while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let cut;
+      while((cut=buffer.indexOf('\n\n'))>=0){const block=buffer.slice(0,cut);buffer=buffer.slice(cut+2);const line=block.split('\n').find(x=>x.startsWith('data:'));if(!line)continue;
+        const ev=JSON.parse(line.slice(5));
+        if(ev.type==='delta'){
+          if(!lane.tFirst)lane.tFirst=performance.now();
+          if(ev.phase==='thinking'){thinking+=ev.content||'';live.thought.textContent=thinking;live.thought.parentElement.hidden=false}
+          else{answer+=ev.content||'';live.body.textContent=answer;lane.chars=answer.length;lane.els.thread.scrollTop=lane.els.thread.scrollHeight}
+        }else if(ev.type==='usage'){if(ev.completion_tokens)lane.tokens=+ev.completion_tokens;if(ev.reported_tps)lane.reportedTps=+ev.reported_tps}
+        else if(ev.type==='tool'){thinking+=`\n↳ ${ev.name||'tool'} · ${ev.status||''}`;live.thought.textContent=thinking.trim();live.thought.parentElement.hidden=false}
+        else if(ev.type==='trace'){trace=ev.trace||[]}
+        else if(ev.type==='error'){throw new Error(ev.error||'model error')}
+      }
+    }
+  }catch(e){
+    if(e.name!=='AbortError'){error=true;answer=answer||String(e.message||e);live.body.textContent=answer;live.wrap.classList.add('error')}
+  }finally{
+    lane.tDone=performance.now();lane.busy=false;lane.els.root.classList.remove('busy');live.bubble.classList.remove('cursor');
+    if(trace&&trace.length){const d=document.createElement('details');d.className='trace';const s=document.createElement('summary');s.textContent=`${trace.length} tool step${trace.length===1?'':'s'}`;const p=document.createElement('pre');p.textContent=JSON.stringify(trace,null,2);d.append(s,p);live.bubble.append(d)}
+    if(answer||thinking)lane.messages.push({role:'assistant',content:answer,thinking,trace,error});paintMetrics(lane);persist();lane.requestId='';lane.controller=null;
+    if(opts.shareResult&&(answer||error)){
+      const preview=(answer||'').replace(/\s+/g,' ').trim().slice(0,500);
+      const who=`lane${lane.id+1}`;
+      const label=lane.model||who;
+      try{
+        await crewPost(who,`${error?'ERR':'OK'} · ${label}: ${preview||'(empty)'}`, 'ask-all', 'lanes-result');
+        crewPull();
+      }catch{}
+    }
+  }
+}
+async function stopLane(lane){
+  const id=lane.requestId;if(id)fetch('/api/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request_id:id})}).catch(()=>{});
+  lane.controller?.abort();lane.busy=false;lane.tDone=performance.now();lane.els.root.classList.remove('busy');paintMetrics(lane);
+}
+async function killAll(){
+  const busy=state.lanes.filter(l=>l.busy||l.requestId);
+  // Server-side: cancel every active upstream in one shot (covers races / orphaned ids).
+  fetch('/api/stop-all',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
+  for(const lane of state.lanes){
+    if(lane.requestId||lane.busy||lane.controller){
+      try{lane.controller?.abort()}catch{}
+      lane.busy=false;lane.tDone=performance.now();lane.els?.root?.classList.remove('busy');
+      lane.requestId='';lane.controller=null;paintMetrics(lane);
+    }
+  }
+  const btn=$('killAll');
+  if(btn){
+    const prev=btn.textContent;
+    btn.textContent=busy.length?`Killed ${busy.length}`:'Idle';
+    btn.classList.add('flash');
+    setTimeout(()=>{btn.textContent=prev;btn.classList.remove('flash')},900);
+  }
+}
+async function refreshModels(){const data=await (await fetch('/api/models')).json();state.models=data.models||[];state.harnessLive=!!data.harness_live;$('health').innerHTML=`<span class="dot ok"></span>${state.models.filter(m=>m.live).length}/${state.models.length} ready · harness ${state.harnessLive?'open':'off'}`;return data}
+async function modelAction(lane,button){
+  const model=state.models.find(m=>m.key===lane.model);const action=model?.live?'unload':'load';button.disabled=true;button.textContent=action==='load'?'Loading…':'Unloading…';
+  try{const r=await fetch('/api/model-action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:lane.model,action})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||j.output||`${action} failed`);
+    for(let i=0;i<180;i++){await new Promise(resolve=>setTimeout(resolve,1000));await refreshModels();const now=state.models.find(m=>m.key===lane.model);if((action==='load'&&now?.live)||(action==='unload'&&!now?.live)){render();persist();return}}
+    throw new Error(`${lane.model} ${action} did not reach a stable state`);
+  }catch(e){appendMessage(lane,'assistant',String(e.message||e),true)}finally{paintSeat(lane,button)}
+}
+async function sendAll(){
+  const text=$('broadcastInput').value.trim();if(!text)return;$('broadcastInput').value='';
+  const shareAsk=$('shareAskAll').checked;const shareRes=$('shareResults').checked;
+  if(shareAsk){
+    try{
+      await crewPost('human',`ASK ALL · ${state.lanes.length} lanes: ${text}`,'ask-all','lanes-broadcast');
+      await crewPull();
+    }catch(e){console.warn('crew room post failed',e)}
+  }
+  await Promise.all(state.lanes.map(l=>sendLane(l,l.els.input,text,{shareResult:shareRes})));
+}
+function launchLaneKeys(){
+  // ?lanes=ornith,gemma-26,ternary-bonsai  — open Lanes pre-seated on those brains
+  try{
+    const raw=new URLSearchParams(location.search).get('lanes')||'';
+    return raw.split(',').map(s=>s.trim()).filter(Boolean).slice(0,6);
+  }catch{return []}
+}
+async function init(){
+  const old=restored();
+  const launch=launchLaneKeys();
+  state.count=Math.max(1,Math.min(6, launch.length||(+old.count||4)));
+  state.maxTokens=+old.maxTokens||2048;state.temperature=Number.isFinite(+old.temperature)?+old.temperature:.2;state.thinking=!!old.thinking;
+  $('laneCount').value=state.count;$('maxTokens').value=state.maxTokens;$('temperature').value=state.temperature;$('thinking').checked=state.thinking;
+  $('crewWho').value=localStorage.getItem('lanes.crewWho')||'human';
+  if(old.shareAskAll===false)$('shareAskAll').checked=false;
+  if(old.shareResults===false)$('shareResults').checked=false;
+  try{await refreshModels()}
+  catch(e){$('health').textContent='registry unavailable'}
+  const saved=Array.isArray(old.lanes)?old.lanes:[];
+  const seeded=launch.length
+    ? launch.map((key,i)=>({...(saved[i]||{}), model:key, mode:(saved[i]&&saved[i].mode)||'model'}))
+    : saved;
+  state.lanes=Array.from({length:state.count},(_,i)=>createLane(i,seeded[i]||{}));setLaneCount(state.count);state.timer=setInterval(tick,250);
+  if(launch.length)persist();
+  await crewPull(true);state.crewTimer=setInterval(()=>crewPull(false),2000);
+}
+$('laneCount').onchange=e=>setLaneCount(e.target.value);
+for(const id of ['maxTokens','temperature','thinking'])$(id).onchange=()=>{state.maxTokens=+$('maxTokens').value;state.temperature=+$('temperature').value;state.thinking=$('thinking').checked;persist()};
+for(const id of ['shareAskAll','shareResults'])$(id).onchange=()=>{
+  try{const cur=JSON.parse(localStorage.getItem(STORE)||'{}');cur.shareAskAll=$('shareAskAll').checked;cur.shareResults=$('shareResults').checked;localStorage.setItem(STORE,JSON.stringify(cur))}catch{}
+};
+$('sendAll').onclick=sendAll;$('killAll').onclick=killAll;
+$('broadcastInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendAll()}};
+// Escape = kill all (same muscle memory as cancel)
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+    const t=e.target;const tag=(t&&t.tagName||'').toLowerCase();
+    // still allow Esc in empty inputs; always kill-all when any lane busy
+    if(state.lanes.some(l=>l.busy||l.requestId)){e.preventDefault();killAll()}
+  }
+});
+$('crewForm').onsubmit=async e=>{
+  e.preventDefault();
+  const who=$('crewWho').value.trim();const text=$('crewText').value.trim();
+  if(!who||!text)return;
+  localStorage.setItem('lanes.crewWho',who);
+  $('crewText').value='';
+  try{await crewPost(who,text,'general','lanes-ui');await crewPull()}catch(err){alert(String(err.message||err))}
+};
+window.addEventListener('beforeunload',()=>state.lanes.forEach(l=>{if(l.requestId)navigator.sendBeacon('/api/stop',new Blob([JSON.stringify({request_id:l.requestId})],{type:'application/json'}))}));
+init();
+</script>
+</body>
+</html>
